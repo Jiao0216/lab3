@@ -59,13 +59,34 @@ Run the examples with `v1`, `v2`, and `v3` to compare the generated responses.
 
 ## Prompt Evaluation
 
+All three prompt versions were run on the three issues in `data/examples.json`
+with the default model `sshleifer/tiny-gpt2` (greedy decoding,
+`max_new_tokens=80`).
+
 Prompt V1:
-Observation: The direct instruction is concise and gives the model broad freedom, so the response is often quick but may omit investigation detail.
+Observation: The direct one-line instruction ("Explain how to fix this software
+issue: ...") produced the word "factors" repeated 80 times for all three issues.
+The output contained no diagnosis or fix.
 
 Prompt V2:
-Observation: Adding an engineering role and requested diagnostic context encourages discussion of causes, checks, and a safer fix.
+Observation: Adding a senior-engineer role and asking for likely causes, checks,
+and a safe fix did not change the output. The model again repeated "factors" 80
+times for every issue.
 
 Prompt V3:
-Observation: The explicit section structure produces the most scannable and useful response for comparing incidents because it separates diagnosis from action.
+Observation: Requiring the sections Summary, Likely Causes, Investigation Steps,
+and Recommended Fix also produced only repeated "factors". None of the requested
+sections appeared.
 
-Prompt V3 produced the most useful responses overall because its required sections make the result easier to review and apply. The exact quality still depends on the small model and the issue supplied.
+Conclusion: With `sshleifer/tiny-gpt2`, no prompt version produced a more useful
+response than the others: all nine runs gave the same degenerate output. This
+model is a very small test checkpoint (about 2.5 MB of weights) that is not
+trained to follow instructions, and greedy decoding falls into a repetition loop
+whatever the prompt says. In this experiment the model, not the prompt, was the
+limiting factor.
+
+Judged on design alone, V3 is the prompt I would expect to work best with a
+capable instruction-tuned model, because its required sections make responses
+consistent and easy to compare across incidents. V2 would come next, since it
+asks for causes and checks, and V1 leaves the most to the model. Confirming this
+would require rerunning the same comparison with a larger model.
